@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Simple bootstrap for ROS 2 Jazzy workspace
+# Simple bootstrap for ROS 2 Lyrical workspace
 # Usage: bash scripts/bootstrap.sh
 
 set -euo pipefail
 
-echo "➡ Setting up ROS 2 Jazzy workspace dependencies..."
+echo "➡ Setting up ROS 2 Lyrical workspace dependencies..."
 
 # Base dev tools (from ROS docs)
 sudo apt update
@@ -17,15 +17,15 @@ if [[ ! -f /etc/ros/rosdep/sources.list.d/20-default.list ]]; then
 fi
 rosdep update
 
-# Source ROS Jazzy (disable nounset around sourcing)
-echo "➡ Sourcing ROS 2 Jazzy..."
+# Source ROS Lyrical (disable nounset around sourcing)
+echo "➡ Sourcing ROS 2 Lyrical..."
 set +u
-source /opt/ros/jazzy/setup.bash
+source /opt/ros/lyrical/setup.bash
 set -u
 
 # Install all package dependencies from this workspace (ignore source packages)
 echo "➡ Installing package dependencies via rosdep..."
-rosdep install --from-paths . --ignore-src -r -y --rosdistro jazzy
+rosdep install --from-paths . --ignore-src -r -y --rosdistro lyrical
 
 echo "✅ Environment ready. Now you can build with:"
 echo "   colcon build --symlink-install"

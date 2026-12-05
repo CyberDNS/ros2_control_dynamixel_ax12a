@@ -46,7 +46,8 @@ namespace dynamixel_hw
 
     if (dxl_comm_result != COMM_SUCCESS)
     {
-      RCLCPP_ERROR(rclcpp::get_logger(LOGGER_IDENTIFIER), "Failed to write 2 bytes.");
+      RCLCPP_ERROR(rclcpp::get_logger(LOGGER_IDENTIFIER), "Failed to write 2 bytes (ID %d): %s",
+                   dynamixel_id, packetHandler->getTxRxResult(dxl_comm_result));
       return false;
     }
     return true;
@@ -59,7 +60,8 @@ namespace dynamixel_hw
 
     if (dxl_comm_result != COMM_SUCCESS)
     {
-      RCLCPP_ERROR(rclcpp::get_logger(LOGGER_IDENTIFIER), "Failed to write 1 bytes.");
+      RCLCPP_ERROR(rclcpp::get_logger(LOGGER_IDENTIFIER), "Failed to write 1 bytes (ID %d): %s",
+                   dynamixel_id, packetHandler->getTxRxResult(dxl_comm_result));
       return false;
     }
     return true;
@@ -71,7 +73,8 @@ namespace dynamixel_hw
 
     if (dxl_comm_result != COMM_SUCCESS)
     {
-      RCLCPP_ERROR(rclcpp::get_logger(LOGGER_IDENTIFIER), "Failed to read 1 byte.");
+      RCLCPP_ERROR(rclcpp::get_logger(LOGGER_IDENTIFIER), "Failed to read 1 byte (ID %d): %s",
+                   dynamixel_id, packetHandler->getTxRxResult(dxl_comm_result));
       return false;
     }
     return true;
@@ -83,11 +86,20 @@ namespace dynamixel_hw
 
     if (dxl_comm_result != COMM_SUCCESS)
     {
-      RCLCPP_ERROR(rclcpp::get_logger(LOGGER_IDENTIFIER), "Failed to read 2 bytes.");
+      RCLCPP_ERROR(rclcpp::get_logger(LOGGER_IDENTIFIER), "Failed to read 2 bytes (ID %d): %s",
+                   dynamixel_id, packetHandler->getTxRxResult(dxl_comm_result));
       return false;
     }
     return true;
   };
+
+  void DynamixelConnection::clear()
+  {
+    if (portHandler != nullptr)
+    {
+      portHandler->clearPort();
+    }
+  }
 
   void DynamixelConnection::disconnect()
   {

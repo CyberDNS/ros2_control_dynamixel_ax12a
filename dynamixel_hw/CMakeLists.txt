@@ -35,8 +35,12 @@ target_include_directories(dynamixel_hw PUBLIC
   $<INSTALL_INTERFACE:include>
 )
 
-ament_target_dependencies(dynamixel_hw PUBLIC
-  ${THIS_PACKAGE_INCLUDE_DEPENDS}
+# ament_target_dependencies was removed in Lyrical: link the namespaced targets directly
+target_link_libraries(dynamixel_hw PUBLIC
+  hardware_interface::hardware_interface
+  pluginlib::pluginlib
+  rclcpp::rclcpp
+  rclcpp_lifecycle::rclcpp_lifecycle
 )
 
 # 🔑 Link against the exported, namespaced target from the vendor package
