@@ -7,6 +7,7 @@ find_package(ament_cmake REQUIRED)
 include(FetchContent)
 
 set(DYNAMIXEL_SDK_GIT "https://github.com/ROBOTIS-GIT/DynamixelSDK.git")
+# Plain C++ SDK sources (no ROS dependency): the jazzy branch also builds on Lyrical (DynamixelSDK has no lyrical branch)
 set(DYNAMIXEL_SDK_TAG "jazzy")
 
 FetchContent_Declare(dxl
@@ -16,6 +17,22 @@ FetchContent_Declare(dxl
   UPDATE_DISCONNECTED TRUE
 )
 FetchContent_MakeAvailable(dxl)
+
+# Patch: since glibc 2.42 (Ubuntu 26.04) the Bxxx constants are plain baud numbers
+# (B1000000 == 1000000), so the SDK's `c_cflag = cflag_baud | ...` ends up with speed B0: the FTDI
+# driver then keeps whatever speed the adapter had before, and after a boot the servos never answer.
+# cfsetispeed/cfsetospeed work with old and new glibc.
+set(DXL_PORT_LINUX ${dxl_SOURCE_DIR}/c++/src/dynamixel_sdk/port_handler_linux.cpp)
+file(READ ${DXL_PORT_LINUX} DXL_PORT_SRC)
+set(DXL_CFLAG_OLD "  newtio.c_cflag = cflag_baud | CS8 | CLOCAL | CREAD;")
+set(DXL_CFLAG_NEW "  newtio.c_cflag = CS8 | CLOCAL | CREAD;\n  cfsetispeed(&newtio, cflag_baud);\n  cfsetospeed(&newtio, cflag_baud);")
+string(FIND "${DXL_PORT_SRC}" "${DXL_CFLAG_OLD}" DXL_CFLAG_POS)
+if(NOT DXL_CFLAG_POS EQUAL -1)
+  string(REPLACE "${DXL_CFLAG_OLD}" "${DXL_CFLAG_NEW}" DXL_PORT_SRC "${DXL_PORT_SRC}")
+  file(WRITE ${DXL_PORT_LINUX} "${DXL_PORT_SRC}")
+elseif(NOT DXL_PORT_SRC MATCHES "cfsetospeed")
+  message(FATAL_ERROR "DynamixelSDK port_handler_linux.cpp changed upstream: baud rate patch not applied")
+endif()
 
 set(DXL_INC_DIR ${dxl_SOURCE_DIR}/c++/include)
 set(DXL_SRC_DIR ${dxl_SOURCE_DIR}/c++/src/dynamixel_sdk)
