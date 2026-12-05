@@ -70,11 +70,11 @@ Example xacro file:
 </robot>
 ```
 
-## 🧱 Building the Project (ROS 2 Jazzy)
+## 🧱 Building the Project (ROS 2 Lyrical)
 
 > **Prerequisites:**  
-> Ubuntu 24.04 (or Raspberry Pi with Ubuntu 24.04)  
-> ROS 2 **Jazzy Jalisco** installed and sourced from `/opt/ros/jazzy`.
+> Ubuntu 26.04 (or Raspberry Pi with Ubuntu 26.04)  
+> ROS 2 **Lyrical Luth** installed and sourced from `/opt/ros/lyrical`.
 
 ---
 
@@ -93,7 +93,7 @@ This script installs `ros-dev-tools`, initializes and updates `rosdep`, and inst
 After bootstrapping (or in a new shell):
 
 ```bash
-source /opt/ros/jazzy/setup.bash
+source /opt/ros/lyrical/setup.bash
 colcon build --symlink-install
 ```
 
@@ -121,7 +121,7 @@ you can **overlay** this workspace by sourcing both in order:
 
 ```bash
 # Source base ROS 2 installation
-source /opt/ros/jazzy/setup.bash
+source /opt/ros/lyrical/setup.bash
 
 # Source the Dynamixel control workspace (this repo)
 source ~/repos/ros2_control_dynamixel_ax12a/install/setup.bash
