@@ -8,6 +8,7 @@
 #include <cstddef>
 #include <limits>
 #include <memory>
+#include <thread>
 #include <vector>
 
 #include "dynamixel_hw/dynamixel_connection.hpp"
@@ -215,7 +216,20 @@ namespace dynamixel_hw
       return CallbackReturn::ERROR;
     }
 
-    if (!left_wheel_.setup(dynamixel_connection_) || !right_wheel_.setup(dynamixel_connection_))
+    // The first packets after opening the port are sometimes lost (seen on the first launch after
+    // a boot), so retry the servo setup a few times before giving up
+    bool setup_ok = false;
+    for (int attempt = 1; attempt <= 3 && !setup_ok; ++attempt)
+    {
+      if (attempt > 1)
+      {
+        RCLCPP_WARN(rclcpp::get_logger("DynamixelHw"), "Servo setup failed, retrying (%d/3)", attempt);
+        std::this_thread::sleep_for(std::chrono::milliseconds(200));
+        dynamixel_connection_.clear();
+      }
+      setup_ok = left_wheel_.setup(dynamixel_connection_) && right_wheel_.setup(dynamixel_connection_);
+    }
+    if (!setup_ok)
     {
       RCLCPP_ERROR(rclcpp::get_logger("DynamixelHw"), "Servo setup failed (power, wiring or IDs?)");
       left_wheel_.shutdown();

@@ -12,6 +12,7 @@ namespace dynamixel_hw
   public:
     bool connect(const std::string &device, int32_t baud_rate);
     void disconnect();
+    void clear();  // drop stale bytes in the serial buffers
 
     bool write2ByteTxRx(uint8_t dynamixel_id, uint16_t address, uint16_t value);
     bool write1ByteTxRx(uint8_t dynamixel_id, uint16_t address, uint8_t value);
